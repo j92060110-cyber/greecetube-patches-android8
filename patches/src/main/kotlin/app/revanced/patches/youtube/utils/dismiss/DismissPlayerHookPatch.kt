@@ -17,6 +17,7 @@ import app.revanced.util.indexOfFirstInstructionReversedOrThrow
 import app.revanced.util.indexOfFirstLiteralInstructionOrThrow
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -37,33 +38,28 @@ val dismissPlayerHookPatch = bytecodePatch(
                 indexOfFirstLiteralInstructionOrThrow(DISMISS_PLAYER_LITERAL)
             val dismissPlayerIndex = indexOfFirstInstructionOrThrow(literalIndex) {
                 val reference = getReference<MethodReference>()
-                opcode == Opcode.INVOKE_INTERFACE &&
-                        reference?.returnType == "V" &&
+                opcode == Opcode.INVOKE_VIRTUAL &&
+                        reference?.definingClass == "Lovw;" &&
+                        reference.name == "g" &&
                         reference.parameterTypes.isEmpty()
             }
+            val dismissRegister = getInstruction<FiveRegisterInstruction>(dismissPlayerIndex).registerC
 
-            // In 17.34.36, these methods were interfaces, so specify it directly.
-            dismissMethod = findMethodOrThrow("Lkxs;") { name == "t" }
-
-            // Target
-            // invoke-interface {v0}, Lkkg;->f()V
-            // kkg > esn > lad
-
-            // Field
-            // iget-object v0, p0, Lkhf;->a:Ljava/lang/Object;
+            dismissMethod = findMethodOrThrow("Losy;") {
+                name == "b" && parameterTypes == listOf("Z")
+            }
 
             addInstructions(
                 dismissPlayerIndex + 1,
                 """
-                    check-cast v0, Llad;
-                    sput-object v0, $EXTENSION_VIDEO_UTILS_CLASS_DESCRIPTOR->dismissPlayerClass:Llad;
+                    sput-object v$dismissRegister, $EXTENSION_VIDEO_UTILS_CLASS_DESCRIPTOR->dismissPlayerClass:Lovw;
                 """
             )
 
             val smaliInstructions =
                 """
                         if-eqz v0, :ignore
-                        invoke-virtual {v0}, Llad;->f()V
+                        invoke-virtual {v0}, Lovw;->g()V
                         :ignore
                         return-void
                         """
@@ -72,7 +68,7 @@ val dismissPlayerHookPatch = bytecodePatch(
                 EXTENSION_VIDEO_UTILS_CLASS_DESCRIPTOR,
                 "dismissPlayer",
                 "dismissPlayerClass",
-                "Llad;",
+                "Lovw;",
                 smaliInstructions,
                 false
             )

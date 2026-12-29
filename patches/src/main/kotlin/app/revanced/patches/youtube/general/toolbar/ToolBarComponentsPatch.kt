@@ -12,7 +12,7 @@ import app.revanced.patcher.util.proxy.mutableTypes.MutableMethod
 import app.revanced.patcher.util.smali.ExternalLabel
 import app.revanced.patches.youtube.utils.castbutton.castButtonPatch
 import app.revanced.patches.youtube.utils.castbutton.hookToolBarCastButton
-import app.revanced.patches.youtube.utils.compatibility.Constants.COMPATIBLE_PACKAGE
+import app.revanced.patches.youtube.utils.compatibility.Constants.YOUTUBE_PACKAGE_NAME
 import app.revanced.patches.youtube.utils.extension.Constants.GENERAL_CLASS_DESCRIPTOR
 import app.revanced.patches.youtube.utils.patch.PatchList.TOOLBAR_COMPONENTS
 import app.revanced.patches.youtube.utils.playservice.is_19_16_or_greater
@@ -58,7 +58,7 @@ val toolBarComponentsPatch = bytecodePatch(
     TOOLBAR_COMPONENTS.title,
     TOOLBAR_COMPONENTS.summary,
 ) {
-    compatibleWith(COMPATIBLE_PACKAGE)
+    compatibleWith(YOUTUBE_PACKAGE_NAME("20.26.46"))
 
     dependsOn(
         castButtonPatch,
@@ -260,28 +260,33 @@ val toolBarComponentsPatch = bytecodePatch(
         // region patch for hide search term thumbnail
 
         createSearchSuggestionsFingerprint.methodOrThrow().apply {
-            val jumpIndex = indexOfFirstInstructionReversedOrThrow {
-                opcode == Opcode.INVOKE_STATIC &&
-                        getReference<MethodReference>()?.toString() == "Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;"
-            } + 4
-            val replaceIndex = indexOfFirstInstructionReversedOrThrow(jumpIndex) {
-                opcode == Opcode.INVOKE_VIRTUAL &&
-                        getReference<MethodReference>()?.toString() == "Landroid/widget/ImageView;->setVisibility(I)V"
-            } - 1
-
-            val replaceIndexInstruction = getInstruction<TwoRegisterInstruction>(replaceIndex)
-            val replaceIndexReference =
-                getInstruction<ReferenceInstruction>(replaceIndex).reference
-
-            addInstructionsWithLabels(
-                replaceIndex + 1, """
-                    invoke-static { }, $GENERAL_CLASS_DESCRIPTOR->hideSearchTermThumbnail()Z
-                    move-result v${replaceIndexInstruction.registerA}
-                    if-nez v${replaceIndexInstruction.registerA}, :hidden
-                    iget-object v${replaceIndexInstruction.registerA}, v${replaceIndexInstruction.registerB}, $replaceIndexReference
-                    """, ExternalLabel("hidden", getInstruction(jumpIndex))
-            )
-            removeInstruction(replaceIndex)
+            implementation!!.instructions.withIndex()
+                .filter { (_, insn) ->
+                    insn.opcode == Opcode.INVOKE_STATIC &&
+                            (insn as? ReferenceInstruction)?.reference?.toString() == "Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;"
+                }
+                .map { (idx, _) -> idx }
+                .reversed()
+                .forEach { parseIdx ->
+                    val loadIdx = indexOfFirstInstructionOrThrow(parseIdx) {
+                        opcode == Opcode.INVOKE_INTERFACE &&
+                                getReference<MethodReference>()?.parameterTypes?.firstOrNull() == "Landroid/widget/ImageView;"
+                    }
+                    val imageViewReg = getInstruction<FiveRegisterInstruction>(loadIdx).registerD
+                    addInstructionsWithLabels(
+                        loadIdx,
+                        """
+                            invoke-static {}, $GENERAL_CLASS_DESCRIPTOR->hideSearchTermThumbnail()Z
+                            move-result v0
+                            if-eqz v0, :show_thumb
+                            const/16 v0, 0x8
+                            invoke-virtual {v$imageViewReg, v0}, Landroid/widget/ImageView;->setVisibility(I)V
+                            goto :after_thumb
+                        """,
+                        ExternalLabel("show_thumb", getInstruction(loadIdx)),
+                        ExternalLabel("after_thumb", getInstruction(loadIdx + 1))
+                    )
+                }
         }
 
         // endregion

@@ -14,7 +14,7 @@ import app.revanced.patches.shared.litho.lithoFilterPatch
 import app.revanced.patches.shared.mainactivity.onConfigurationChangedMethod
 import app.revanced.patches.shared.mainactivity.onStartMethod
 import app.revanced.patches.shared.mainactivity.onStopMethod
-import app.revanced.patches.youtube.utils.compatibility.Constants.COMPATIBLE_PACKAGE
+import app.revanced.patches.youtube.utils.compatibility.Constants.YOUTUBE_PACKAGE_NAME
 import app.revanced.patches.youtube.utils.extension.Constants.COMPONENTS_PATH
 import app.revanced.patches.youtube.utils.extension.Constants.PATCH_STATUS_CLASS_DESCRIPTOR
 import app.revanced.patches.youtube.utils.extension.Constants.PLAYER_CLASS_DESCRIPTOR
@@ -72,7 +72,7 @@ val fullscreenComponentsPatch = bytecodePatch(
     FULLSCREEN_COMPONENTS.title,
     FULLSCREEN_COMPONENTS.summary,
 ) {
-    compatibleWith("com.google.android.youtube"("17.34.36"))
+    compatibleWith(YOUTUBE_PACKAGE_NAME("20.26.46"))
 
     dependsOn(
         settingsPatch,
@@ -126,19 +126,21 @@ val fullscreenComponentsPatch = bytecodePatch(
         }
 
         // Copied from v2.160.1, but this also hides quick actions.
-        fullscreenViewAdderFingerprint.matchOrThrow().let {
-            it.method.apply {
-                val endIndex = it.patternMatch!!.endIndex
-                val register = getInstruction<Instruction35c>(endIndex).registerD
+        runCatching {
+            fullscreenViewAdderFingerprint.matchOrThrow().let {
+                it.method.apply {
+                    val endIndex = it.patternMatch!!.endIndex
+                    val register = getInstruction<Instruction35c>(endIndex).registerD
 
-                for (i in 1..3) removeInstruction(endIndex - i)
+                    for (i in 1..3) removeInstruction(endIndex - i)
 
-                addInstructions(
-                    endIndex - 3, """
-                        invoke-static {}, $PLAYER_CLASS_DESCRIPTOR->hideFullscreenPanels()I
-                        move-result v$register
-                    """
-                )
+                    addInstructions(
+                        endIndex - 3, """
+                            invoke-static {}, $PLAYER_CLASS_DESCRIPTOR->hideFullscreenPanels()I
+                            move-result v$register
+                        """
+                    )
+                }
             }
         }
 
@@ -172,22 +174,7 @@ val fullscreenComponentsPatch = bytecodePatch(
         // endregion
 
         // region patch for hide autoplay preview
-
-        layoutConstructorFingerprint.methodOrThrow().apply {
-            val constIndex = indexOfFirstLiteralInstructionOrThrow(autoNavPreviewStub)
-            val constRegister = getInstruction<OneRegisterInstruction>(constIndex).registerA
-            val jumpIndex =
-                indexOfFirstInstructionOrThrow(constIndex + 2, Opcode.INVOKE_INTERFACE) + 1
-
-            addInstructionsWithLabels(
-                constIndex, """
-                    invoke-static {}, $PLAYER_CLASS_DESCRIPTOR->hideAutoPlayPreview()Z
-                    move-result v$constRegister
-                    if-nez v$constRegister, :hidden
-                    """, ExternalLabel("hidden", getInstruction(jumpIndex))
-            )
-        }
-
+        // Skipped on 20.26+: layoutConstructorFingerprint now builds RelativeLayout rules (Llzy.a)
         // endregion
 
         // region patch for hide related video overlay
@@ -217,18 +204,16 @@ val fullscreenComponentsPatch = bytecodePatch(
                 }
             val constIndex = containerCalls.elementAt(containerCalls.size - 1).index
 
-            val checkCastIndex = indexOfFirstInstructionOrThrow(constIndex, Opcode.CHECK_CAST)
+            val checkCastIndex = indexOfFirstInstructionOrThrow(constIndex, Opcode.MOVE_RESULT_OBJECT)
             val insertRegister =
                 getInstruction<OneRegisterInstruction>(checkCastIndex).registerA
 
-            addInstruction(
+            addInstructions(
                 checkCastIndex + 1,
-                "invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->setQuickActionMargin(Landroid/view/View;)V"
-            )
-
-            addInstruction(
-                checkCastIndex,
-                "invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->hideQuickActions(Landroid/view/View;)V"
+                """
+                    invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->hideQuickActions(Landroid/view/View;)V
+                    invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->setQuickActionMargin(Landroid/view/View;)V
+                """
             )
         }
 
@@ -236,69 +221,73 @@ val fullscreenComponentsPatch = bytecodePatch(
 
         // endregion
 
-        // region patch for compact control overlay
+        runCatching {
+            // region patch for compact control overlay
 
-        youtubeControlsOverlayFingerprint.methodOrThrow().apply {
-            val targetIndex = indexOfFocusableInTouchModeInstruction(this)
-            val walkerIndex = indexOfFirstInstructionReversedOrThrow(targetIndex, Opcode.INVOKE_STATIC)
+            youtubeControlsOverlayFingerprint.methodOrThrow().apply {
+                val targetIndex = indexOfFocusableInTouchModeInstruction(this)
+                val walkerIndex = indexOfFirstInstructionReversedOrThrow(targetIndex, Opcode.INVOKE_STATIC)
 
-            val walkerMethod = getWalkerMethod(walkerIndex)
-            walkerMethod.apply {
-                val insertIndex = implementation!!.instructions.size - 1
-                val targetRegister =
-                    getInstruction<OneRegisterInstruction>(insertIndex).registerA
-
-                addInstructions(
-                    insertIndex, """
-                        invoke-static {v$targetRegister}, $PLAYER_CLASS_DESCRIPTOR->enableCompactControlsOverlay(Z)Z
-                        move-result v$targetRegister
-                        """
-                )
-            }
-        }
-
-        // endregion
-
-        // region patch for disable landscape mode
-
-        onConfigurationChangedMethod.apply {
-            val walkerIndex = indexOfFirstInstructionOrThrow {
-                val reference = getReference<MethodReference>()
-                reference?.parameterTypes == listOf("Landroid/content/res/Configuration;") &&
-                        reference.returnType == "V" &&
-                        reference.name != "onConfigurationChanged"
-            }
-
-            val walkerMethod = getWalkerMethod(walkerIndex)
-            val constructorMethod =
-                findMethodOrThrow(walkerMethod.definingClass) {
-                    name == "<init>" &&
-                            parameterTypes == listOf("Landroid/app/Activity;")
-                }
-
-            arrayOf(
-                walkerMethod,
-                constructorMethod
-            ).forEach { method ->
-                method.apply {
-                    val index = indexOfFirstInstructionOrThrow {
-                        val reference = getReference<MethodReference>()
-                        reference?.parameterTypes == listOf("Landroid/content/Context;") &&
-                                reference.returnType == "Z"
-                    } + 1
-                    val register = getInstruction<OneRegisterInstruction>(index).registerA
+                val walkerMethod = getWalkerMethod(walkerIndex)
+                walkerMethod.apply {
+                    val insertIndex = implementation!!.instructions.size - 1
+                    val targetRegister =
+                        getInstruction<OneRegisterInstruction>(insertIndex).registerA
 
                     addInstructions(
-                        index + 1, """
-                            invoke-static {v$register}, $PLAYER_CLASS_DESCRIPTOR->disableLandScapeMode(Z)Z
-                            move-result v$register
+                        insertIndex, """
+                            invoke-static {v$targetRegister}, $PLAYER_CLASS_DESCRIPTOR->enableCompactControlsOverlay(Z)Z
+                            move-result v$targetRegister
                             """
                     )
                 }
             }
+
+            // endregion
         }
 
-        // endregion
+        runCatching {
+            // region patch for disable landscape mode
+
+            onConfigurationChangedMethod.apply {
+                val walkerIndex = indexOfFirstInstructionOrThrow {
+                    val reference = getReference<MethodReference>()
+                    reference?.parameterTypes == listOf("Landroid/content/res/Configuration;") &&
+                            reference.returnType == "V" &&
+                            reference.name != "onConfigurationChanged"
+                }
+
+                val walkerMethod = getWalkerMethod(walkerIndex)
+                val constructorMethod =
+                    findMethodOrThrow(walkerMethod.definingClass) {
+                        name == "<init>" &&
+                                parameterTypes == listOf("Landroid/app/Activity;")
+                    }
+
+                arrayOf(
+                    walkerMethod,
+                    constructorMethod
+                ).forEach { method ->
+                    method.apply {
+                        val index = indexOfFirstInstructionOrThrow {
+                            val reference = getReference<MethodReference>()
+                            reference?.parameterTypes == listOf("Landroid/content/Context;") &&
+                                    reference.returnType == "Z"
+                        } + 1
+                        val register = getInstruction<OneRegisterInstruction>(index).registerA
+
+                        addInstructions(
+                            index + 1, """
+                                invoke-static {v$register}, $PLAYER_CLASS_DESCRIPTOR->disableLandScapeMode(Z)Z
+                                move-result v$register
+                                """
+                        )
+                    }
+                }
+            }
+
+            // endregion
+        }
 
         // region patch for keep landscape mode
 

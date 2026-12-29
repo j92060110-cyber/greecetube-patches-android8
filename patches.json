@@ -9,7 +9,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -61,7 +64,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -98,7 +104,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -237,7 +246,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -262,6 +271,21 @@
         }
       }
     ]
+  },
+  {
+    "name": "Classic navigation icons",
+    "description": "Uses the classic filled icons for the selected bottom bar tab.",
+    "use": true,
+    "dependencies": [],
+    "compatiblePackages": {
+      "com.google.android.youtube": [
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
+      ]
+    },
+    "options": []
   },
   {
     "name": "Custom Shorts action buttons",
@@ -429,7 +453,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": [
@@ -439,11 +466,11 @@
         "description": "The name of the app.",
         "required": true,
         "type": "kotlin.String",
-        "default": "RVX",
+        "default": "GreeceTube",
         "values": {
-          "ReVanced Extended": "ReVanced Extended",
-          "RVX": "RVX",
-          "YouTube RVX": "YouTube RVX",
+          "GreeceTube": "GreeceTube",
+          "GRE": "GreeceTube",
+          "YouTube Greece": "YouTube Greece",
           "YouTube": "YouTube"
         }
       }
@@ -508,7 +535,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": [
@@ -653,6 +683,20 @@
     "options": []
   },
   {
+    "name": "Disable Cairo icons",
+    "description": "Adds an option to restore classic solid vector icons and Shorts action icons on YouTube 20.26.46.",
+    "use": true,
+    "dependencies": [
+      "Settings for YouTube"
+    ],
+    "compatiblePackages": {
+      "com.google.android.youtube": [
+        "20.26.46"
+      ]
+    },
+    "options": []
+  },
+  {
     "name": "Disable Cairo splash animation",
     "description": "Adds an option to disable Cairo splash animation.",
     "use": true,
@@ -726,7 +770,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -770,7 +817,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -807,7 +857,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -859,7 +912,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -887,7 +943,10 @@
     "dependencies": [],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -924,7 +983,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -959,7 +1021,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -1023,7 +1088,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -1037,7 +1105,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -1058,7 +1129,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -1110,10 +1181,10 @@
         "description": "The name of the package to use in GmsCore support.",
         "required": true,
         "type": "kotlin.String",
-        "default": "app.rvx.android.youtube",
+        "default": "app.gre.android.youtube",
         "values": {
-          "Clone": "com.rvx.android.youtube",
-          "Default": "app.rvx.android.youtube"
+          "Clone": "com.gre.android.youtube",
+          "Default": "app.gre.android.youtube"
         }
       },
       {
@@ -1149,7 +1220,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": [
@@ -1179,10 +1253,10 @@
         "description": "The name of the package to use in GmsCore support.",
         "required": true,
         "type": "kotlin.String",
-        "default": "app.rvx.android.youtube",
+        "default": "app.gre.android.youtube",
         "values": {
-          "Clone": "com.rvx.android.youtube",
-          "Default": "app.rvx.android.youtube"
+          "Clone": "com.gre.android.youtube",
+          "Default": "app.gre.android.youtube"
         }
       },
       {
@@ -1233,7 +1307,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -1247,7 +1324,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -1375,7 +1455,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -1413,7 +1496,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -1473,7 +1556,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -1529,7 +1612,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -1664,7 +1747,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -1695,7 +1781,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -1738,7 +1824,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -1787,7 +1873,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -1951,7 +2040,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -2066,7 +2158,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -2104,7 +2199,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -2177,7 +2275,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -2214,7 +2312,7 @@
   },
   {
     "name": "Settings for YouTube",
-    "description": "Applies mandatory patches to implement ReVanced Extended settings into the application.",
+    "description": "Applies mandatory patches to implement GreeceTube settings into the application.",
     "use": true,
     "dependencies": [
       "BytecodePatch",
@@ -2225,7 +2323,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": [
@@ -2338,6 +2439,23 @@
     "options": []
   },
   {
+    "name": "Shorts dislike",
+    "description": "Adds a dislike button to Shorts.",
+    "use": true,
+    "dependencies": [
+      "BytecodePatch"
+    ],
+    "compatiblePackages": {
+      "com.google.android.youtube": [
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
+      ]
+    },
+    "options": []
+  },
+  {
     "name": "Shorts seek",
     "description": "Adds an option to replace toolbar buttons in Shorts player with skip/rewind buttons.",
     "use": true,
@@ -2346,7 +2464,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -2361,7 +2482,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": [
@@ -2526,7 +2647,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []
@@ -2567,7 +2691,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": [
@@ -2610,7 +2737,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": [
@@ -2620,9 +2750,9 @@
         "description": "Can be a hex color (#AARRGGBB) or a color resource reference.",
         "required": true,
         "type": "kotlin.String",
-        "default": "@android:color/black",
+        "default": "#FF000000",
         "values": {
-          "Amoled Black": "@android:color/black",
+          "Amoled Black": "#FF000000",
           "Classic (Old YouTube)": "#FF212121",
           "Catppuccin (Mocha)": "#FF181825",
           "Dark Pink": "#FF290025",
@@ -2639,9 +2769,10 @@
         "description": "Can be a hex color (#AARRGGBB) or a color resource reference.",
         "required": true,
         "type": "kotlin.String",
-        "default": "@android:color/white",
+        "default": "#FFFFFFFF",
         "values": {
-          "White": "@android:color/white",
+          "White": "#FFFFFFFF",
+          "Classic (Old YouTube)": "#FFFFFFFF",
           "Catppuccin (Latte)": "#FFE6E9EF",
           "Light Pink": "#FFFCCFF3",
           "Light Blue": "#FFD1E0FF",
@@ -2666,7 +2797,7 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46"
       ]
     },
     "options": []
@@ -2680,7 +2811,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": [
@@ -2699,7 +2833,7 @@
         "description": "A list of translations to be added for the RVX settings, separated by commas.",
         "required": true,
         "type": "kotlin.String",
-        "default": "ar, bg-rBG, de-rDE, el-rGR, es-rES, fr-rFR, hu-rHU, id-rID, in, it-rIT, ja-rJP, ko-rKR, pl-rPL, pt-rBR, ru-rRU, tr-rTR, uk-rUA, vi-rVN, zh-rCN, zh-rTW",
+        "default": "bg-rBG, el-rGR",
         "values": null
       },
       {
@@ -2708,7 +2842,7 @@
         "description": "A list of string resources to be kept, separated by commas.\nString resources not in the list will be removed from the app.\n\nDefault string resource, English, is not removed.",
         "required": true,
         "type": "kotlin.String",
-        "default": "af, am, ar, ar-rXB, as, az, b+es+419, b+sr+Latn, be, bg, bn, bs, ca, cs, da, de, el, en-rAU, en-rCA, en-rGB, en-rIN, en-rXA, en-rXC, es, es-rUS, et, eu, fa, fi, fr, fr-rCA, gl, gu, hi, hr, hu, hy, id, in, is, it, iw, ja, ka, kk, km, kn, ko, ky, lo, lt, lv, mk, ml, mn, mr, ms, my, nb, ne, nl, no, or, pa, pl, pt, pt-rBR, pt-rPT, ro, ru, si, sk, sl, sq, sr, sv, sw, ta, te, th, tl, tr, uk, ur, uz, vi, zh, zh-rCN, zh-rHK, zh-rTW, zu",
+        "default": "ro, sr, bg, el, en-rCA",
         "values": null
       }
     ]
@@ -2917,7 +3051,10 @@
     ],
     "compatiblePackages": {
       "com.google.android.youtube": [
-        "17.34.36"
+        "20.26.46",
+        "19.11.36",
+        "19.07.40",
+        "19.05.36"
       ]
     },
     "options": []

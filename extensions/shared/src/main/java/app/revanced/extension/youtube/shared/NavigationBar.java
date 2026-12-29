@@ -4,6 +4,8 @@ import static app.revanced.extension.youtube.shared.NavigationBar.NavigationButt
 
 import android.app.Activity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
@@ -126,6 +128,36 @@ public final class NavigationBar {
         }
     }
 
+    @Nullable
+    private static NavigationButton resolveButtonFromView(View view) {
+        CharSequence desc = view.getContentDescription();
+        if (desc != null) {
+            String d = desc.toString().trim();
+            if ("Home".equalsIgnoreCase(d)) return NavigationButton.HOME;
+            if ("Shorts".equalsIgnoreCase(d)) return NavigationButton.SHORTS;
+            if ("Subscriptions".equalsIgnoreCase(d)) return NavigationButton.SUBSCRIPTIONS;
+            if ("Notifications".equalsIgnoreCase(d)) return NavigationButton.NOTIFICATIONS;
+        }
+        if (view instanceof TextView) {
+            CharSequence text = ((TextView) view).getText();
+            if (text != null) {
+                String s = text.toString().trim();
+                if ("Home".equalsIgnoreCase(s)) return NavigationButton.HOME;
+                if ("Shorts".equalsIgnoreCase(s)) return NavigationButton.SHORTS;
+                if ("Subscriptions".equalsIgnoreCase(s)) return NavigationButton.SUBSCRIPTIONS;
+                if ("Notifications".equalsIgnoreCase(s)) return NavigationButton.NOTIFICATIONS;
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                NavigationButton found = resolveButtonFromView(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     /**
      * Injection point.
      */
@@ -138,8 +170,17 @@ public final class NavigationBar {
                     Logger.printDebug(() -> "navigationTabLoaded: " + lastEnumName);
                     viewToButtonMap.put(navigationButtonGroup, buttonType);
                     navigationTabCreatedCallback(buttonType, navigationButtonGroup);
+                    lastYTNavigationEnumName = null;
                     return;
                 }
+            }
+
+            NavigationButton fallback = resolveButtonFromView(navigationButtonGroup);
+            if (fallback != null) {
+                Logger.printDebug(() -> "navigationTabLoaded (view fallback): " + fallback);
+                viewToButtonMap.put(navigationButtonGroup, fallback);
+                navigationTabCreatedCallback(fallback, navigationButtonGroup);
+                return;
             }
 
             // Log the unknown tab as exception level, only if debug is enabled.

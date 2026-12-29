@@ -5,7 +5,7 @@ import app.revanced.patcher.extensions.InstructionExtensions.addInstructions
 import app.revanced.patcher.extensions.InstructionExtensions.getInstruction
 import app.revanced.patcher.patch.bytecodePatch
 import app.revanced.patcher.patch.resourcePatch
-import app.revanced.patches.youtube.utils.compatibility.Constants.COMPATIBLE_PACKAGE
+import app.revanced.patches.youtube.utils.compatibility.Constants.YOUTUBE_PACKAGE_NAME
 import app.revanced.patches.youtube.utils.extension.Constants.GENERAL_CLASS_DESCRIPTOR
 import app.revanced.patches.youtube.utils.navigation.addBottomBarContainerHook
 import app.revanced.patches.youtube.utils.navigation.hookNavigationButtonCreated
@@ -27,6 +27,9 @@ import app.revanced.util.getReference
 import app.revanced.util.indexOfFirstInstructionOrThrow
 import app.revanced.util.indexOfFirstInstructionReversedOrThrow
 import app.revanced.util.indexOfFirstLiteralInstructionOrThrow
+import app.revanced.util.addInstructionsAtControlFlowLabel
+import app.revanced.util.findInstructionIndicesReversedOrThrow
+import app.revanced.util.findMethodOrThrow
 import app.revanced.util.indexOfFirstStringInstructionOrThrow
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -75,7 +78,7 @@ val navigationBarComponentsPatch = bytecodePatch(
     NAVIGATION_BAR_COMPONENTS.title,
     NAVIGATION_BAR_COMPONENTS.summary,
 ) {
-    compatibleWith("com.google.android.youtube"("17.34.36"))
+    compatibleWith(YOUTUBE_PACKAGE_NAME("20.26.46"))
 
     dependsOn(
         navigationBarComponentsResourcePatch,
@@ -229,6 +232,19 @@ val navigationBarComponentsPatch = bytecodePatch(
         }
 
         // endregion
+
+        // Hook PivotBar.d return-object so finished tab ViewGroup (with icon + label) is passed to NavigationBar.navigationTabLoaded
+        findMethodOrThrow("Lcom/google/android/libraries/youtube/rendering/ui/pivotbar/PivotBar;") {
+            returnType == "Landroid/view/View;" && parameterTypes.size == 4
+        }.apply {
+            findInstructionIndicesReversedOrThrow(Opcode.RETURN_OBJECT).forEach { index ->
+                val reg = getInstruction<OneRegisterInstruction>(index).registerA
+                addInstructionsAtControlFlowLabel(
+                    index,
+                    "invoke-static {v$reg}, Lapp/revanced/extension/youtube/shared/NavigationBar;->navigationTabLoaded(Landroid/view/View;)V"
+                )
+            }
+        }
 
         // Hook navigation button created, in order to hide them.
         hookNavigationButtonCreated(GENERAL_CLASS_DESCRIPTOR)

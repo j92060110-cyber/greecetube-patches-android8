@@ -11,7 +11,7 @@ import app.revanced.patcher.util.smali.ExternalLabel
 import app.revanced.patches.shared.drawable.addDrawableColorHook
 import app.revanced.patches.shared.drawable.drawableColorHookPatch
 import app.revanced.patches.shared.mainactivity.onCreateMethod
-import app.revanced.patches.youtube.utils.compatibility.Constants.COMPATIBLE_PACKAGE
+import app.revanced.patches.youtube.utils.compatibility.Constants.YOUTUBE_PACKAGE_NAME
 import app.revanced.patches.youtube.utils.extension.Constants.PATCH_STATUS_CLASS_DESCRIPTOR
 import app.revanced.patches.youtube.utils.extension.Constants.PLAYER_CLASS_DESCRIPTOR
 import app.revanced.patches.youtube.utils.extension.Constants.PLAYER_PATH
@@ -107,7 +107,7 @@ val seekbarComponentsPatch = bytecodePatch(
     SEEKBAR_COMPONENTS.title,
     SEEKBAR_COMPONENTS.summary,
 ) {
-    compatibleWith("com.google.android.youtube"("17.34.36"))
+    compatibleWith(YOUTUBE_PACKAGE_NAME("20.26.46"))
 
     dependsOn(
         drawableColorHookPatch,
@@ -272,10 +272,12 @@ val seekbarComponentsPatch = bytecodePatch(
                 playerSeekbarHandleColorPrimaryFingerprint,
                 playerSeekbarHandleColorSecondaryFingerprint
             ).forEach {
-                it.methodOrThrow().addColorChangeInstructions(
-                    ytStaticBrandRed,
-                    "getVideoPlayerSeekbarColorAccent"
-                )
+                runCatching {
+                    it.methodOrThrow().addColorChangeInstructions(
+                        ytStaticBrandRed,
+                        "getVideoPlayerSeekbarColorAccent"
+                    )
+                }
             }
             // If hiding feed seekbar thumbnails, then turn off the cairo gradient
             // of the watch history menu items as they use the same gradient as the
@@ -382,6 +384,7 @@ val seekbarComponentsPatch = bytecodePatch(
         // Using a custom Drawable class in XML is only allowed in API 24+
         // So copy the xml to v24 directory and only edit it
         // https://developer.android.com/reference/android/graphics/drawable/Drawable#custom-drawables
+        context["res/drawable-v24"].mkdirs()
         FilesCompat.copy(
             context["res/drawable/resume_playback_progressbar_drawable.xml"],
             context["res/drawable-v24/resume_playback_progressbar_drawable.xml"]

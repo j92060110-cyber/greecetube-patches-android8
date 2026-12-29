@@ -4,7 +4,7 @@ import app.revanced.patcher.extensions.InstructionExtensions.addInstruction
 import app.revanced.patcher.extensions.InstructionExtensions.addInstructions
 import app.revanced.patcher.extensions.InstructionExtensions.getInstruction
 import app.revanced.patcher.patch.bytecodePatch
-import app.revanced.patches.youtube.utils.compatibility.Constants.COMPATIBLE_PACKAGE
+import app.revanced.patches.youtube.utils.compatibility.Constants.YOUTUBE_PACKAGE_NAME
 import app.revanced.patches.youtube.utils.extension.Constants.GENERAL_PATH
 import app.revanced.patches.youtube.utils.patch.PatchList.CHANGE_START_PAGE
 import app.revanced.patches.youtube.utils.settings.ResourceUtils.addPreference
@@ -25,7 +25,7 @@ val changeStartPagePatch = bytecodePatch(
     CHANGE_START_PAGE.title,
     CHANGE_START_PAGE.summary,
 ) {
-    compatibleWith("com.google.android.youtube"("17.34.36"))
+    compatibleWith(YOUTUBE_PACKAGE_NAME("20.26.46"))
 
     dependsOn(settingsPatch)
 
@@ -49,12 +49,10 @@ val changeStartPagePatch = bytecodePatch(
 
         // There is no browseId assigned to Shorts and Search.
         // Just hook the Intent action.
-        intentFingerprint.matchOrThrow().let {
-            it.method.addInstruction(
-                it.stringMatches!!.first().index - 3,
-                "invoke-static { v2 }, $EXTENSION_CLASS_DESCRIPTOR->overrideIntent(Landroid/content/Intent;)V"
-            )
-        }
+        intentFingerprint.methodOrThrow().addInstruction(
+            0,
+            "invoke-static { p1 }, $EXTENSION_CLASS_DESCRIPTOR->overrideIntent(Landroid/content/Intent;)V"
+        )
 
         // region add settings
 

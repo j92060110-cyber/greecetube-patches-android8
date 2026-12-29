@@ -662,137 +662,140 @@ val shortsComponentPatch = bytecodePatch(
             settingArray += "SETTINGS: SHORTS_REPEAT_STATE_BACKGROUND"
         }
 
-        // region patch for hide comments button (non-litho)
+        runCatching {
+            // region patch for hide comments button (non-litho)
 
-        shortsButtonFingerprint.hideButton(rightComment, "hideShortsCommentsButton", false)
+            shortsButtonFingerprint.hideButton(rightComment, "hideShortsCommentsButton", false)
 
-        // endregion
+            // endregion
 
-        // region patch for hide dislike button (non-litho)
+            // region patch for hide dislike button (non-litho)
 
-        shortsButtonFingerprint.methodOrThrow().apply {
-            val constIndex =
-                indexOfFirstLiteralInstructionOrThrow(reelRightDislikeIcon)
-            val constRegister = getInstruction<OneRegisterInstruction>(constIndex).registerA
+            shortsButtonFingerprint.methodOrThrow().apply {
+                val constIndex =
+                    indexOfFirstLiteralInstructionOrThrow(reelRightDislikeIcon)
+                val constRegister = getInstruction<OneRegisterInstruction>(constIndex).registerA
 
-            val jumpIndex = indexOfFirstInstructionOrThrow(constIndex, Opcode.CONST_CLASS) + 2
-
-            addInstructionsWithLabels(
-                constIndex + 1, """
-                    invoke-static {}, $SHORTS_CLASS_DESCRIPTOR->hideShortsDislikeButton()Z
-                    move-result v$constRegister
-                    if-nez v$constRegister, :hide
-                    const v$constRegister, $reelRightDislikeIcon
-                    """, ExternalLabel("hide", getInstruction(jumpIndex))
-            )
-        }
-
-        // endregion
-
-        // region patch for hide like button (non-litho)
-
-        shortsButtonFingerprint.methodOrThrow().apply {
-            val insertIndex = indexOfFirstLiteralInstructionOrThrow(reelRightLikeIcon)
-            val insertRegister = getInstruction<OneRegisterInstruction>(insertIndex).registerA
-            val jumpIndex = indexOfFirstInstructionOrThrow(insertIndex, Opcode.CONST_CLASS) + 2
-
-            addInstructionsWithLabels(
-                insertIndex + 1, """
-                    invoke-static {}, $SHORTS_CLASS_DESCRIPTOR->hideShortsLikeButton()Z
-                    move-result v$insertRegister
-                    if-nez v$insertRegister, :hide
-                    const v$insertRegister, $reelRightLikeIcon
-                    """, ExternalLabel("hide", getInstruction(jumpIndex))
-            )
-        }
-
-        // endregion
-
-        // region patch for hide sound button
-
-        if (shortsPivotLegacyFingerprint.resolvable()) {
-            // Legacy method.
-            shortsPivotLegacyFingerprint.methodOrThrow().apply {
-                val targetIndex =
-                    indexOfFirstLiteralInstructionOrThrow(reelForcedMuteButton)
-                val targetRegister = getInstruction<OneRegisterInstruction>(targetIndex).registerA
-
-                val insertIndex = indexOfFirstInstructionReversedOrThrow(targetIndex, Opcode.IF_EQZ)
-                val jumpIndex = indexOfFirstInstructionOrThrow(targetIndex, Opcode.GOTO)
+                val jumpIndex = indexOfFirstInstructionOrThrow(constIndex, Opcode.CONST_CLASS) + 2
 
                 addInstructionsWithLabels(
-                    insertIndex, """
-                        invoke-static {}, $SHORTS_CLASS_DESCRIPTOR->hideShortsSoundButton()Z
-                        move-result v$targetRegister
-                        if-nez v$targetRegister, :hide
+                    constIndex + 1, """
+                        invoke-static {}, $SHORTS_CLASS_DESCRIPTOR->hideShortsDislikeButton()Z
+                        move-result v$constRegister
+                        if-nez v$constRegister, :hide
+                        const v$constRegister, $reelRightDislikeIcon
                         """, ExternalLabel("hide", getInstruction(jumpIndex))
                 )
             }
-        } else if (reelPlayerRightPivotV2Size != -1L) {
-            // Invoke Sound button dimen into extension.
-            val smaliInstruction = """
-                invoke-static {v$REGISTER_TEMPLATE_REPLACEMENT}, $SHORTS_CLASS_DESCRIPTOR->getShortsSoundButtonDimenId(I)I
-                move-result v$REGISTER_TEMPLATE_REPLACEMENT
-                """
 
-            replaceLiteralInstructionCall(
-                reelPlayerRightPivotV2Size,
-                smaliInstruction
-            )
-        } else {
-            throw PatchException("ReelPlayerRightPivotV2Size is not found")
-        }
+            // endregion
 
-        // endregion
+            // region patch for hide like button (non-litho)
 
-        // region patch for hide remix button (non-litho)
+            shortsButtonFingerprint.methodOrThrow().apply {
+                val insertIndex = indexOfFirstLiteralInstructionOrThrow(reelRightLikeIcon)
+                val insertRegister = getInstruction<OneRegisterInstruction>(insertIndex).registerA
+                val jumpIndex = indexOfFirstInstructionOrThrow(insertIndex, Opcode.CONST_CLASS) + 2
 
-        shortsButtonFingerprint.hideButton(reelDynRemix, "hideShortsRemixButton", true)
+                addInstructionsWithLabels(
+                    insertIndex + 1, """
+                        invoke-static {}, $SHORTS_CLASS_DESCRIPTOR->hideShortsLikeButton()Z
+                        move-result v$insertRegister
+                        if-nez v$insertRegister, :hide
+                        const v$insertRegister, $reelRightLikeIcon
+                        """, ExternalLabel("hide", getInstruction(jumpIndex))
+                )
+            }
 
-        // endregion
+            // endregion
 
-        // region patch for hide share button (non-litho)
+            // region patch for hide sound button
 
-        shortsButtonFingerprint.hideButton(reelDynShare, "hideShortsShareButton", true)
+            if (shortsPivotLegacyFingerprint.resolvable()) {
+                // Legacy method.
+                shortsPivotLegacyFingerprint.methodOrThrow().apply {
+                    val targetIndex =
+                        indexOfFirstLiteralInstructionOrThrow(reelForcedMuteButton)
+                    val targetRegister = getInstruction<OneRegisterInstruction>(targetIndex).registerA
 
-        // endregion
+                    val insertIndex = indexOfFirstInstructionReversedOrThrow(targetIndex, Opcode.IF_EQZ)
+                    val jumpIndex = indexOfFirstInstructionOrThrow(targetIndex, Opcode.GOTO)
 
-        // region patch for hide paid promotion label (non-litho)
-
-        shortsPaidPromotionFingerprint.methodOrThrow().apply {
-            when (returnType) {
-                "Landroid/widget/TextView;" -> {
-                    val insertIndex = implementation!!.instructions.lastIndex
-                    val insertRegister =
-                        getInstruction<OneRegisterInstruction>(insertIndex).registerA
-
-                    addInstructions(
-                        insertIndex + 1, """
-                            invoke-static {v$insertRegister}, $SHORTS_CLASS_DESCRIPTOR->hideShortsPaidPromotionLabel(Landroid/widget/TextView;)V
-                            return-object v$insertRegister
-                            """
-                    )
-                    removeInstruction(insertIndex)
-                }
-
-                "V" -> {
                     addInstructionsWithLabels(
-                        0, """
-                            invoke-static {}, $SHORTS_CLASS_DESCRIPTOR->hideShortsPaidPromotionLabel()Z
-                            move-result v0
-                            if-eqz v0, :show
-                            return-void
-                            """, ExternalLabel("show", getInstruction(0))
+                        insertIndex, """
+                            invoke-static {}, $SHORTS_CLASS_DESCRIPTOR->hideShortsSoundButton()Z
+                            move-result v$targetRegister
+                            if-nez v$targetRegister, :hide
+                            """, ExternalLabel("hide", getInstruction(jumpIndex))
                     )
                 }
+            } else if (reelPlayerRightPivotV2Size != -1L) {
+                // Invoke Sound button dimen into extension.
+                val smaliInstruction = """
+                    invoke-static {v$REGISTER_TEMPLATE_REPLACEMENT}, $SHORTS_CLASS_DESCRIPTOR->getShortsSoundButtonDimenId(I)I
+                    move-result v$REGISTER_TEMPLATE_REPLACEMENT
+                    """
 
-                else -> {
-                    throw PatchException("Unknown returnType: $returnType")
+                replaceLiteralInstructionCall(
+                    reelPlayerRightPivotV2Size,
+                    smaliInstruction
+                )
+            } else {
+                throw PatchException("ReelPlayerRightPivotV2Size is not found")
+            }
+
+            // endregion
+
+            // region patch for hide remix button (non-litho)
+
+            shortsButtonFingerprint.hideButton(reelDynRemix, "hideShortsRemixButton", true)
+
+            // endregion
+
+            // region patch for hide share button (non-litho)
+
+            shortsButtonFingerprint.hideButton(reelDynShare, "hideShortsShareButton", true)
+
+            // endregion
+
+            // region patch for hide paid promotion label (non-litho)
+
+            shortsPaidPromotionFingerprint.methodOrThrow().apply {
+                when (returnType) {
+                    "Landroid/widget/TextView;" -> {
+                        val insertIndex = implementation!!.instructions.lastIndex
+                        val insertRegister =
+                            getInstruction<OneRegisterInstruction>(insertIndex).registerA
+
+                        addInstructions(
+                            insertIndex + 1, """
+                                invoke-static {v$insertRegister}, $SHORTS_CLASS_DESCRIPTOR->hideShortsPaidPromotionLabel(Landroid/widget/TextView;)V
+                                return-object v$insertRegister
+                                """
+                        )
+                        removeInstruction(insertIndex)
+                    }
+
+                    "V" -> {
+                        addInstructionsWithLabels(
+                            0, """
+                                invoke-static {}, $SHORTS_CLASS_DESCRIPTOR->hideShortsPaidPromotionLabel()Z
+                                move-result v0
+                                if-eqz v0, :show
+                                return-void
+                                """, ExternalLabel("show", getInstruction(0))
+                        )
+                    }
+
+                    else -> {
+                        throw PatchException("Unknown returnType: $returnType")
+                    }
                 }
             }
-        }
 
-        // endregion
+            // endregion
+
+        }
 
         // region patch for hide subscribe button (non-litho)
 

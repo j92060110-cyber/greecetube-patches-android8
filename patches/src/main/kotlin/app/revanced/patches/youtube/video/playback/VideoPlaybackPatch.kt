@@ -220,7 +220,7 @@ val videoPlaybackPatch = bytecodePatch(
 
                 val jumpIndex = indexOfFirstInstructionOrThrow {
                     opcode == Opcode.IGET_OBJECT
-                            && this.getReference<FieldReference>()?.type == "Lijq;"
+                            && this.getReference<FieldReference>()?.type == "Lnzd;"
                 }
 
                 addInstructionsWithLabels(

@@ -10,11 +10,12 @@ public final class DisableCairoIconsPatch {
 
     private static final SparseIntArray ICON_TYPE_MAP = new SparseIntArray();
     private static SparseIntArray DRAWABLE_ID_MAP;
+    private static boolean isBuildingMap;
 
     static {
         ICON_TYPE_MAP.put(1150, 741);  // PREMIUM_STANDALONE_CAIRO -> PREMIUM_STANDALONE
-        ICON_TYPE_MAP.put(1154, 65);   // TAB_HOME_CAIRO -> TAB_HOME
-        ICON_TYPE_MAP.put(1155, 66);   // TAB_SUBSCRIPTIONS_CAIRO -> TAB_SUBSCRIPTIONS
+        ICON_TYPE_MAP.put(1154, 406);  // TAB_HOME_CAIRO -> PIVOT_HOME
+        ICON_TYPE_MAP.put(1155, 408);  // TAB_SUBSCRIPTIONS_CAIRO -> PIVOT_SUBSCRIPTIONS
         ICON_TYPE_MAP.put(1156, 355);  // TAB_ACTIVITY_CAIRO -> TAB_ACTIVITY
         ICON_TYPE_MAP.put(1157, 776);  // TAB_SHORTS_CAIRO -> TAB_SHORTS
         ICON_TYPE_MAP.put(1158, 239);  // ACCOUNT_CIRCLE_CAIRO -> ACCOUNT_CIRCLE
@@ -62,6 +63,7 @@ public final class DisableCairoIconsPatch {
 
     private static SparseIntArray getDrawableMap() {
         if (DRAWABLE_ID_MAP == null) {
+            isBuildingMap = true;
             SparseIntArray map = new SparseIntArray();
             putDrawable(map, "youtube_shorts_like_outline_32dp", "ic_right_like_off_shadowed");
             putDrawable(map, "youtube_shorts_like_fill_32dp", "ic_right_like_on_shadowed");
@@ -71,13 +73,30 @@ public final class DisableCairoIconsPatch {
             putDrawable(map, "youtube_shorts_dislike_fill_32dp", "ic_right_dislike_on_shadowed");
             putDrawable(map, "youtube_shorts_thumbs_down_outline_28dp", "ic_right_dislike_off_shadowed");
             putDrawable(map, "youtube_shorts_thumbs_down_fill_28dp", "ic_right_dislike_on_shadowed");
-            putDrawable(map, "youtube_shorts_comment_outline_32dp", "yt_fill_message_bubble_right_black_24");
-            putDrawable(map, "youtube_shorts_comment_outline_28dp", "yt_fill_message_bubble_right_black_24");
+            putDrawable(map, "youtube_shorts_comment_outline_32dp", "ic_right_comment_shadowed");
+            putDrawable(map, "youtube_shorts_comment_outline_28dp", "ic_right_comment_shadowed");
             putDrawable(map, "youtube_shorts_share_outline_32dp", "ic_right_share_shadowed");
             putDrawable(map, "youtube_shorts_share_outline_28dp", "ic_right_share_shadowed");
             putDrawable(map, "youtube_shorts_remix_outline_32dp", "ic_remix_filled_white_shadowed");
             putDrawable(map, "youtube_shorts_remix_outline_28dp", "ic_remix_filled_white_shadowed");
+            putDrawable(map, "yt_fill_home_cairo_black_24", "yt_fill_home_black_24");
+            putDrawable(map, "yt_outline_home_cairo_black_24", "yt_outline_home_black_24");
+            putDrawable(map, "yt_fill_youtube_shorts_cairo_black_24", "yt_fill_youtube_shorts_black_24");
+            putDrawable(map, "yt_outline_youtube_shorts_cairo_black_24", "yt_outline_youtube_shorts_black_24");
+            putDrawable(map, "yt_fill_subscriptions_cairo_black_24", "yt_fill_subscriptions_black_24");
+            putDrawable(map, "yt_outline_subscriptions_cairo_black_24", "yt_outline_subscriptions_black_24");
+            putDrawable(map, "yt_fill_bell_cairo_black_24", "yt_fill_bell_black_24");
+            putDrawable(map, "yt_outline_bell_cairo_black_24", "yt_outline_bell_black_24");
+            putDrawable(map, "yt_fill_experimental_home_vd_theme_24", "yt_fill_home_black_24");
+            putDrawable(map, "yt_outline_experimental_home_vd_theme_24", "yt_outline_home_black_24");
+            putDrawable(map, "yt_fill_experimental_shorts_vd_theme_24", "yt_fill_youtube_shorts_black_24");
+            putDrawable(map, "yt_outline_experimental_shorts_vd_theme_24", "yt_outline_youtube_shorts_black_24");
+            putDrawable(map, "yt_fill_experimental_subscriptions_vd_theme_24", "yt_fill_subscriptions_black_24");
+            putDrawable(map, "yt_outline_experimental_subscriptions_vd_theme_24", "yt_outline_subscriptions_black_24");
+            putDrawable(map, "yt_fill_experimental_bell_vd_theme_24", "yt_fill_bell_black_24");
+            putDrawable(map, "yt_outline_experimental_bell_vd_theme_24", "yt_outline_bell_black_24");
             DRAWABLE_ID_MAP = map;
+            isBuildingMap = false;
         }
         return DRAWABLE_ID_MAP;
     }
@@ -90,15 +109,23 @@ public final class DisableCairoIconsPatch {
         }
     }
 
+    public static boolean isCairoIconsDisabled() {
+        try {
+            return Boolean.FALSE.equals(Settings.DISABLE_CAIRO_ICONS.get());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public static int remapIconType(int iconType) {
-        if (!Settings.DISABLE_CAIRO_ICONS.get()) {
+        if (isCairoIconsDisabled()) {
             return iconType;
         }
         return ICON_TYPE_MAP.get(iconType, iconType);
     }
 
     public static int remapDrawableId(int drawableId) {
-        if (!Settings.DISABLE_CAIRO_ICONS.get()) {
+        if (isBuildingMap || isCairoIconsDisabled()) {
             return drawableId;
         }
         return getDrawableMap().get(drawableId, drawableId);

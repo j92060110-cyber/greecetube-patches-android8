@@ -178,17 +178,19 @@ private val playerControlsBytecodePatch = bytecodePatch(
         // endregion
 
         if (is_19_25_or_greater) {
-            playerTopControlsExperimentalLayoutFeatureFlagFingerprint.methodOrThrow().apply {
-                val index = indexOfFirstInstructionOrThrow(Opcode.MOVE_RESULT_OBJECT)
-                val register = getInstruction<OneRegisterInstruction>(index).registerA
+            runCatching {
+                playerTopControlsExperimentalLayoutFeatureFlagFingerprint.methodOrThrow().apply {
+                    val index = indexOfFirstInstructionOrThrow(Opcode.MOVE_RESULT_OBJECT)
+                    val register = getInstruction<OneRegisterInstruction>(index).registerA
 
-                addInstructions(
-                    index + 1,
-                    """
-                        invoke-static { v$register }, $EXTENSION_PLAYER_CONTROLS_CLASS_DESCRIPTOR->getPlayerTopControlsLayoutResourceName(Ljava/lang/String;)Ljava/lang/String;
-                        move-result-object v$register
-                        """,
-                )
+                    addInstructions(
+                        index + 1,
+                        """
+                            invoke-static { v$register }, $EXTENSION_PLAYER_CONTROLS_CLASS_DESCRIPTOR->getPlayerTopControlsLayoutResourceName(Ljava/lang/String;)Ljava/lang/String;
+                            move-result-object v$register
+                            """,
+                    )
+                }
             }
         }
     }

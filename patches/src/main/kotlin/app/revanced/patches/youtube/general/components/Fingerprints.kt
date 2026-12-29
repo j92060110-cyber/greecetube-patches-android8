@@ -30,24 +30,19 @@ internal val accountListParentFingerprint = legacyFingerprint(
 
 internal val accountMenuFingerprint = legacyFingerprint(
     name = "accountMenuFingerprint",
+    accessFlags = AccessFlags.PROTECTED or AccessFlags.FINAL or AccessFlags.BRIDGE or AccessFlags.SYNTHETIC,
     returnType = "V",
-    opcodes = listOf(
-        Opcode.INVOKE_STATIC,
-        Opcode.MOVE_RESULT_OBJECT,
-        Opcode.INVOKE_STATIC,
-        Opcode.IGET,
-        Opcode.AND_INT_LIT8
-    )
+    customFingerprint = { method, _ ->
+        method.implementation?.instructions?.any { insn ->
+            insn.opcode == Opcode.INVOKE_VIRTUAL &&
+                    (insn as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString() == "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"
+        } == true
+    }
 )
 
 internal val accountMenuParentFingerprint = legacyFingerprint(
     name = "accountMenuParentFingerprint",
-    opcodes = listOf(
-        Opcode.CONST,
-        Opcode.CONST_4,
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT_OBJECT
-    ),
+    accessFlags = AccessFlags.PUBLIC or AccessFlags.CONSTRUCTOR,
     literals = listOf(compactLink),
 )
 

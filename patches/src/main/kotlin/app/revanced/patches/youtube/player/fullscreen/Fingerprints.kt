@@ -53,6 +53,7 @@ internal val quickActionsElementSyntheticFingerprint = legacyFingerprint(
     accessFlags = AccessFlags.PUBLIC or AccessFlags.FINAL,
     parameters = listOf("Landroid/view/View;"),
     literals = listOf(quickActionsElementContainer),
+
 )
 
 internal val relatedEndScreenResultsFingerprint = legacyFingerprint(

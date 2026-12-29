@@ -15,7 +15,7 @@ import app.revanced.patches.shared.drawable.addDrawableColorHook
 import app.revanced.patches.shared.drawable.drawableColorHookPatch
 import app.revanced.patches.shared.spans.addSpanFilter
 import app.revanced.patches.shared.spans.inclusiveSpanPatch
-import app.revanced.patches.youtube.utils.compatibility.Constants.COMPATIBLE_PACKAGE
+import app.revanced.patches.youtube.utils.compatibility.Constants.YOUTUBE_PACKAGE_NAME
 import app.revanced.patches.youtube.utils.extension.Constants.GENERAL_PATH
 import app.revanced.patches.youtube.utils.extension.Constants.SPANS_PATH
 import app.revanced.patches.youtube.utils.patch.PatchList.SNACK_BAR_COMPONENTS
@@ -66,16 +66,10 @@ private val snackBarComponentsBytecodePatch = bytecodePatch(
             )
         }
 
-        bottomUiContainerPreFingerprint.matchOrThrow().let {
-            it.method.apply {
-                val insertIndex = it.patternMatch!!.startIndex + 1
-
-                addInstruction(
-                    insertIndex,
-                    "invoke-static {}, $EXTENSION_CLASS_DESCRIPTOR->lithoSnackBarLoaded()V"
-                )
-            }
-        }
+        bottomUiContainerPreFingerprint.methodOrThrow().addInstruction(
+            0,
+            "invoke-static {}, $EXTENSION_CLASS_DESCRIPTOR->lithoSnackBarLoaded()V"
+        )
 
         bottomUiContainerThemeFingerprint.matchOrThrow().let {
             it.method.apply {
@@ -183,7 +177,7 @@ val snackBarComponentsPatch = resourcePatch(
     SNACK_BAR_COMPONENTS.title,
     SNACK_BAR_COMPONENTS.summary,
 ) {
-    compatibleWith("com.google.android.youtube"("17.34.36"))
+    compatibleWith(YOUTUBE_PACKAGE_NAME("20.26.46"))
 
     dependsOn(
         settingsPatch,

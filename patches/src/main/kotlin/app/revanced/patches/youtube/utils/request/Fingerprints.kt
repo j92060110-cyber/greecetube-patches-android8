@@ -9,22 +9,21 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 internal val buildRequestFingerprint = legacyFingerprint(
     name = "buildRequestFingerprint",
+    returnType = "Lorg/chromium/net/UrlRequest${'$'}Builder;",
     customFingerprint = { method, _ ->
         method.implementation != null &&
-                indexOfRequestFinishedListenerInstruction(method) >= 0 &&
                 !method.definingClass.startsWith("Lorg/") &&
                 indexOfNewUrlRequestBuilderInstruction(method) >= 0 &&
-                // Earlier targets
+                indexOfAllowDirectExecutorInstruction(method) >= 0 &&
                 (indexOfEntrySetInstruction(method) >= 0 ||
-                        // Later targets
-                        method.parameters[1].type == "Ljava/util/Map;")
+                        (method.parameters.size > 1 && method.parameters[1].type == "Ljava/util/Map;"))
     }
 )
 
-internal fun indexOfRequestFinishedListenerInstruction(method: Method) =
+internal fun indexOfAllowDirectExecutorInstruction(method: Method) =
     method.indexOfFirstInstruction {
         opcode == Opcode.INVOKE_VIRTUAL &&
-                getReference<MethodReference>()?.name == "setRequestFinishedListener"
+                getReference<MethodReference>()?.name == "allowDirectExecutor"
     }
 
 internal fun indexOfNewUrlRequestBuilderInstruction(method: Method) =

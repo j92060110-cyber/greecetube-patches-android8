@@ -86,19 +86,10 @@ internal val watchPanelGesturesChannelBarFingerprint = legacyFingerprint(
  */
 internal val playerGestureConfigSyntheticFingerprint = legacyFingerprint(
     name = "playerGestureConfigSyntheticFingerprint",
-    fuzzyPatternScanThreshold = 5,
     returnType = "V",
     accessFlags = AccessFlags.PUBLIC or AccessFlags.FINAL,
     parameters = listOf("Ljava/lang/Object;"),
     opcodes = listOf(
-        Opcode.SGET_OBJECT,
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT,
-        Opcode.IF_EQZ,
-        Opcode.IF_EQZ,
-        Opcode.IGET_OBJECT,
-        Opcode.INVOKE_INTERFACE,
-        Opcode.MOVE_RESULT_OBJECT,
         Opcode.INVOKE_VIRTUAL,      // playerGestureConfig.downAndOutLandscapeAllowed
         Opcode.MOVE_RESULT,
         Opcode.CHECK_CAST,
@@ -108,12 +99,10 @@ internal val playerGestureConfigSyntheticFingerprint = legacyFingerprint(
         Opcode.INVOKE_VIRTUAL,      // playerGestureConfig.downAndOutPortraitAllowed
         Opcode.MOVE_RESULT,
         Opcode.IPUT_BOOLEAN,
-        Opcode.RETURN_VOID,
     ),
     customFingerprint = { method, classDef ->
-        // This method is always called "a" because this kind of class always has a single method.
         method.name == "a" &&
-                classDef.methods.count() == 19 && // 18 constructors + 1 method
+                (classDef.methods.count() == 19 || classDef.type == "Lodn;") &&
                 indexOfPlayerConfigModelBooleanInstruction(method) >= 0
     },
 )

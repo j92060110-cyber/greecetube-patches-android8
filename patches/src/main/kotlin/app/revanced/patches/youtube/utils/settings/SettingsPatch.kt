@@ -240,6 +240,19 @@ val settingsPatch = resourcePatch(
         }
 
         /**
+         * Declare VideoQualitySettingsActivity in AndroidManifest.xml (removed in YouTube 20.x)
+         */
+        document("AndroidManifest.xml").use { document ->
+            val applicationNode = document.getElementsByTagName("application").item(0) as Element
+            val activityElement = document.createElement("activity").apply {
+                setAttribute("android:name", "com.google.android.apps.youtube.app.settings.videoquality.VideoQualitySettingsActivity")
+                setAttribute("android:exported", "false")
+                setAttribute("android:theme", "@style/Theme.YouTube.Settings")
+            }
+            applicationNode.appendChild(activityElement)
+        }
+
+        /**
          * initialize ReVanced Extended Settings
          */
         ResourceUtils.addPreferenceFragment(

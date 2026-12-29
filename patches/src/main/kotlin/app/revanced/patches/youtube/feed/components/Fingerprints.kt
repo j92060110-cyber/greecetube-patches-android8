@@ -178,12 +178,6 @@ internal val searchResultsChipBarFingerprint = legacyFingerprint(
 
 internal val showMoreButtonFingerprint = legacyFingerprint(
     name = "showMoreButtonFingerprint",
-    opcodes = listOf(
-        Opcode.CONST,
-        Opcode.CONST_4,
-        Opcode.INVOKE_STATIC,
-        Opcode.MOVE_RESULT_OBJECT
-    ),
     literals = listOf(expandButtonDown),
 )
 

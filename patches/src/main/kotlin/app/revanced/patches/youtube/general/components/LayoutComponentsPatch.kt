@@ -11,7 +11,7 @@ import app.revanced.patches.shared.litho.lithoFilterPatch
 import app.revanced.patches.shared.settingmenu.settingsMenuPatch
 import app.revanced.patches.shared.viewgroup.viewGroupMarginLayoutParamsHookPatch
 import app.revanced.patches.youtube.general.updatescreen.disableUpdateScreen
-import app.revanced.patches.youtube.utils.compatibility.Constants.COMPATIBLE_PACKAGE
+import app.revanced.patches.youtube.utils.compatibility.Constants.YOUTUBE_PACKAGE_NAME
 import app.revanced.patches.youtube.utils.extension.Constants.COMPONENTS_PATH
 import app.revanced.patches.youtube.utils.extension.Constants.GENERAL_CLASS_DESCRIPTOR
 import app.revanced.patches.youtube.utils.extension.Constants.GENERAL_PATH
@@ -19,6 +19,7 @@ import app.revanced.patches.youtube.utils.patch.PatchList.HIDE_LAYOUT_COMPONENTS
 import app.revanced.patches.youtube.utils.playservice.is_19_25_or_greater
 import app.revanced.patches.youtube.utils.playservice.versionCheckPatch
 import app.revanced.patches.youtube.utils.resourceid.accountSwitcherAccessibility
+import app.revanced.patches.youtube.utils.resourceid.compactLink
 import app.revanced.patches.youtube.utils.resourceid.fab
 import app.revanced.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.revanced.patches.youtube.utils.resourceid.ytCallToAction
@@ -48,7 +49,7 @@ val layoutComponentsPatch = bytecodePatch(
     HIDE_LAYOUT_COMPONENTS.title,
     HIDE_LAYOUT_COMPONENTS.summary,
 ) {
-    compatibleWith("com.google.android.youtube"("17.34.36"))
+    compatibleWith(YOUTUBE_PACKAGE_NAME("20.26.46"))
 
     dependsOn(
         settingsPatch,
@@ -116,33 +117,55 @@ val layoutComponentsPatch = bytecodePatch(
         // region patch for hide account menu
 
         // for you tab
-        accountListFingerprint.methodOrThrow(accountListParentFingerprint).apply {
-            val literalIndex = indexOfFirstLiteralInstructionOrThrow(ytCallToAction)
-            val targetIndex = indexOfFirstInstructionOrThrow(literalIndex) {
-                opcode == Opcode.INVOKE_VIRTUAL &&
-                        getReference<MethodReference>()?.name == "setText"
-            }
-            val targetInstruction = getInstruction<FiveRegisterInstruction>(targetIndex)
-
-            addInstruction(
-                targetIndex,
-                "invoke-static {v${targetInstruction.registerC}, v${targetInstruction.registerD}}, " +
-                        "$GENERAL_CLASS_DESCRIPTOR->hideAccountList(Landroid/view/View;Ljava/lang/CharSequence;)V"
-            )
-        }
-
-        // for tablet and old clients
-        accountMenuFingerprint.matchOrThrow(accountMenuParentFingerprint).let {
-            it.method.apply {
-                val targetIndex = it.patternMatch!!.startIndex + 2
+        runCatching {
+            accountListFingerprint.methodOrThrow(accountListParentFingerprint).apply {
+                val literalIndex = indexOfFirstLiteralInstructionOrThrow(ytCallToAction)
+                val targetIndex = indexOfFirstInstructionOrThrow(literalIndex) {
+                    opcode == Opcode.INVOKE_VIRTUAL &&
+                            getReference<MethodReference>()?.name == "setText"
+                }
                 val targetInstruction = getInstruction<FiveRegisterInstruction>(targetIndex)
 
                 addInstruction(
                     targetIndex,
                     "invoke-static {v${targetInstruction.registerC}, v${targetInstruction.registerD}}, " +
-                            "$GENERAL_CLASS_DESCRIPTOR->hideAccountMenu(Landroid/view/View;Ljava/lang/CharSequence;)V"
+                            "$GENERAL_CLASS_DESCRIPTOR->hideAccountList(Landroid/view/View;Ljava/lang/CharSequence;)V"
                 )
             }
+        }
+
+        runCatching {
+            // for tablet and old clients
+            classes.first { classDef ->
+                classDef.methods.any { m ->
+                    m.implementation?.instructions?.any {
+                        it is com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction && it.wideLiteral == compactLink
+                    } == true
+                }
+            }.let { classDef ->
+                val targetMethod = classDef.methods.first { m ->
+                    m.implementation?.instructions?.any { insn ->
+                        insn.opcode == Opcode.INVOKE_VIRTUAL &&
+                                (insn as? ReferenceInstruction)?.reference?.toString() == "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"
+                    } == true
+                }
+                proxy(classDef).mutableClass.methods.first {
+                    it.name == targetMethod.name && it.parameterTypes == targetMethod.parameterTypes
+                }.apply {
+                    val targetIndex = indexOfFirstInstructionOrThrow {
+                        opcode == Opcode.INVOKE_VIRTUAL &&
+                                getReference<MethodReference>()?.toString() == "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"
+                    }
+                    val targetInstruction = getInstruction<FiveRegisterInstruction>(targetIndex)
+
+                    addInstruction(
+                        targetIndex,
+                        "invoke-static {v${targetInstruction.registerC}, v${targetInstruction.registerD}}, " +
+                                "$GENERAL_CLASS_DESCRIPTOR->hideAccountMenu(Landroid/view/View;Ljava/lang/CharSequence;)V"
+                    )
+                }
+            }
+
         }
 
         // endregion

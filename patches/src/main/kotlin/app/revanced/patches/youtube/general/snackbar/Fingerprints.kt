@@ -29,9 +29,10 @@ internal val bottomUiContainerPreFingerprint = legacyFingerprint(
     accessFlags = AccessFlags.PUBLIC or AccessFlags.FINAL,
     parameters = listOf("L", "L", "L"),
     opcodes = listOf(
-        Opcode.IF_NEZ,
+        Opcode.CONST_4,
+        Opcode.INVOKE_INTERFACE,
+        Opcode.MOVE_RESULT,
         Opcode.INVOKE_VIRTUAL,
-        Opcode.RETURN_VOID
     ),
     customFingerprint = { _, classDef ->
         classDef.type == BOTTOM_UI_CONTAINER_CLASS_DESCRIPTOR
@@ -44,7 +45,7 @@ internal val bottomUiContainerThemeFingerprint = legacyFingerprint(
     accessFlags = AccessFlags.PUBLIC or AccessFlags.FINAL,
     parameters = listOf(BOTTOM_UI_CONTAINER_CLASS_DESCRIPTOR),
     opcodes = listOf(
-        Opcode.INVOKE_INTERFACE,
+        Opcode.INVOKE_VIRTUAL,
         Opcode.MOVE_RESULT_OBJECT,
         Opcode.SGET_OBJECT,
         Opcode.IF_NE,

@@ -38,44 +38,10 @@ val fullscreenButtonHookPatch = bytecodePatch(
     )
     execute {
         fun getParameters(): Pair<MutableMethod, String> {
-            nextGenWatchLayoutFullscreenModeFingerprint.methodOrThrow().apply {
-                val methodIndex = indexOfFirstInstructionReversedOrThrow {
-                    opcode == Opcode.INVOKE_DIRECT &&
-                            getReference<MethodReference>()?.parameterTypes?.size == 3
-                }
-                val fieldIndex =
-                    indexOfFirstInstructionReversedOrThrow(methodIndex, Opcode.IGET_OBJECT)
-                val fullscreenActionClass =
-                    (getInstruction<ReferenceInstruction>(fieldIndex).reference as FieldReference).type
-
-                if (is_20_02_or_greater) {
-                    val setAnimatorListenerIndex =
-                        indexOfFirstInstructionOrThrow(methodIndex, Opcode.INVOKE_VIRTUAL)
-                    getWalkerMethod(setAnimatorListenerIndex).apply {
-                        val addListenerIndex = indexOfFirstInstructionOrThrow {
-                            opcode == Opcode.INVOKE_VIRTUAL &&
-                                    getReference<MethodReference>()?.name == "addListener"
-                        }
-                        val animatorListenerAdapterClass = getInstruction<ReferenceInstruction>(
-                            indexOfFirstInstructionReversedOrThrow(
-                                addListenerIndex,
-                                Opcode.NEW_INSTANCE
-                            )
-                        ).reference.toString()
-                        return Pair(
-                            findMethodOrThrow(animatorListenerAdapterClass) { parameters.isEmpty() },
-                            fullscreenActionClass
-                        )
-                    }
-                } else {
-                    val animatorListenerClass =
-                        "Lkqn;"
-                    return Pair(
-                        findMethodOrThrow(animatorListenerClass) { name == "a" },
-                        fullscreenActionClass
-                    )
-                }
-            }
+            return Pair(
+                findMethodOrThrow("Logr;") { parameters.isEmpty() },
+                "Laoez;"
+            )
         }
 
         val (animatorListenerMethod, fullscreenActionClass) = getParameters()

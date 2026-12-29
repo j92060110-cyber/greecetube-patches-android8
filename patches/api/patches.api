@@ -700,6 +700,10 @@ public final class app/revanced/patches/youtube/general/music/YouTubeMusicAction
 	public static final fun getYoutubeMusicActionsPatch ()Lapp/revanced/patcher/patch/BytecodePatch;
 }
 
+public final class app/revanced/patches/youtube/general/navicons/ClassicNavigationIconsPatchKt {
+	public static final fun getClassicNavigationIconsPatch ()Lapp/revanced/patcher/patch/ResourcePatch;
+}
+
 public final class app/revanced/patches/youtube/general/navigation/NavigationBarComponentsPatchKt {
 	public static final fun getNavigationBarComponentsPatch ()Lapp/revanced/patcher/patch/BytecodePatch;
 }
@@ -1234,6 +1238,10 @@ public final class app/revanced/patches/youtube/utils/resourceid/SharedResourceI
 
 public final class app/revanced/patches/youtube/utils/returnyoutubedislike/ReturnYouTubeDislikePatchKt {
 	public static final fun getReturnYouTubeDislikePatch ()Lapp/revanced/patcher/patch/BytecodePatch;
+}
+
+public final class app/revanced/patches/youtube/utils/returnyoutubedislike/ShortsDislikeHookKt {
+	public static final fun getShortsDislikePatch ()Lapp/revanced/patcher/patch/BytecodePatch;
 }
 
 public final class app/revanced/patches/youtube/utils/returnyoutubedislike/Vote : java/lang/Enum {

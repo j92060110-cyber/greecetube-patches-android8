@@ -510,14 +510,14 @@ public class SegmentPlaybackController {
      * Removes all previously hidden segments that are not longer contained in the given video time.
      */
     private static void updateHiddenSegments(long currentVideoTime) {
-        // If you want to maintain compatibility with RVX Android 6, use Iterator.
-        hiddenSkipSegmentsForCurrentVideoTime.removeIf(segment -> {
+        java.util.Iterator<SponsorSegment> it = hiddenSkipSegmentsForCurrentVideoTime.iterator();
+        while (it.hasNext()) {
+            SponsorSegment segment = it.next();
             if (!segment.containsTime(currentVideoTime)) {
                 Logger.printDebug(() -> "Resetting hide skip button: " + segment);
-                return true;
+                it.remove();
             }
-            return false;
-        });
+        }
     }
 
     private static void setSegmentCurrentlyPlaying(@Nullable SponsorSegment segment) {

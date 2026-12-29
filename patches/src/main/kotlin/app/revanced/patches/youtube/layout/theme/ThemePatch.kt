@@ -22,11 +22,11 @@ val themePatch = resourcePatch(
         settingsPatch,
     )
 
-    val amoledBlackColor = "@android:color/black"
-    val whiteColor = "@android:color/white"
+    val amoledBlackColor = "#FF000000"
+    val whiteColor = "#FFFFFFFF"
 
     val availableDarkTheme = mapOf(
-        "Amoled Black" to "#FF1C1714",
+        "Amoled Black" to amoledBlackColor,
         "Classic (Old YouTube)" to "#FF212121",
         "Catppuccin (Mocha)" to "#FF181825",
         "Dark Pink" to "#FF290025",
@@ -38,7 +38,7 @@ val themePatch = resourcePatch(
     )
 
     val availableLightTheme = mapOf(
-        "White" to "#fffff6db",
+        "White" to whiteColor,
         "Classic (Old YouTube)" to whiteColor,
         "Catppuccin (Latte)" to "#FFE6E9EF",
         "Light Pink" to "#FFFCCFF3",
@@ -51,7 +51,7 @@ val themePatch = resourcePatch(
 
     val darkThemeBackgroundColor = stringOption(
         key = "darkThemeBackgroundColor",
-        default = "#FF181825",
+        default = amoledBlackColor,
         values = availableDarkTheme,
         title = "Dark theme background color",
         description = "Can be a hex color (#AARRGGBB) or a color resource reference.",

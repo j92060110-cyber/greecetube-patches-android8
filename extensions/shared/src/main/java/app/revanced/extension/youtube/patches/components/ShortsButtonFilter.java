@@ -39,6 +39,7 @@ public final class ShortsButtonFilter extends Filter {
     );
 
     public ShortsButtonFilter() {
+        app.revanced.extension.youtube.shorts.ClassicNavIcons.start();
         StringFilterGroup floatingButton = new StringFilterGroup(
                 Settings.HIDE_SHORTS_FLOATING_BUTTON,
                 "floating_action_button"
@@ -108,7 +109,11 @@ public final class ShortsButtonFilter extends Filter {
 
         actionButton = new StringFilterGroup(
                 null,
-                "shorts_video_action_button.eml"
+                "shorts_video_action_button.eml",
+                "reel_action_bar.eml",
+                "reel_like_button.eml",
+                "reel_action_button.eml",
+                "reel_pivot_button.eml"
         );
 
         suggestedAction = new StringFilterGroup(
@@ -130,25 +135,32 @@ public final class ShortsButtonFilter extends Filter {
                 new ByteArrayFilterGroup(
                         Settings.HIDE_SHORTS_LIKE_BUTTON,
                         "reel_like_button",
-                        "reel_like_toggled_button"
+                        "reel_like_toggled_button",
+                        "shorts_like_button",
+                        "shorts_like_toggled_button"
                 ),
                 // This also appears as the path item 'shorts_dislike_button.eml'
                 new ByteArrayFilterGroup(
                         Settings.HIDE_SHORTS_DISLIKE_BUTTON,
                         "reel_dislike_button",
-                        "reel_dislike_toggled_button"
+                        "reel_dislike_toggled_button",
+                        "shorts_dislike_button",
+                        "shorts_dislike_toggled_button"
                 ),
                 new ByteArrayFilterGroup(
                         Settings.HIDE_SHORTS_COMMENTS_BUTTON,
-                        "reel_comment_button"
+                        "reel_comment_button",
+                        "shorts_comment_button"
                 ),
                 new ByteArrayFilterGroup(
                         Settings.HIDE_SHORTS_SHARE_BUTTON,
-                        "reel_share_button"
+                        "reel_share_button",
+                        "shorts_share_button"
                 ),
                 new ByteArrayFilterGroup(
                         Settings.HIDE_SHORTS_REMIX_BUTTON,
-                        "reel_remix_button"
+                        "reel_remix_button",
+                        "shorts_remix_button"
                 ),
                 new ByteArrayFilterGroup(
                         Settings.DISABLE_SHORTS_LIKE_BUTTON_FOUNTAIN_ANIMATION,
@@ -248,6 +260,30 @@ public final class ShortsButtonFilter extends Filter {
 
         // Video action buttons (like, dislike, comment, share, remix) have the same path.
         if (matchedGroup == actionButton) {
+            if (path.contains("reel_pivot_button.eml")) {
+                if (Settings.HIDE_SHORTS_SOUND_BUTTON.get()) {
+                    return super.isFiltered(path, identifier, allValue, protobufBufferArray, matchedGroup, contentType, contentIndex);
+                }
+                return false;
+            }
+            if (path.contains("reel_like_button.eml")) {
+                if (Settings.HIDE_SHORTS_LIKE_BUTTON.get()) {
+                    return super.isFiltered(path, identifier, allValue, protobufBufferArray, matchedGroup, contentType, contentIndex);
+                }
+                return false;
+            }
+            if (path.contains("reel_action_bar.eml") && path.contains("reel_action_button.eml")) {
+                app.revanced.extension.youtube.shorts.ShortsButtonOrder.start();
+                if (Settings.HIDE_SHORTS_SHARE_BUTTON.get() && allValue.contains("Share")) {
+                    return super.isFiltered(path, identifier, allValue, protobufBufferArray, matchedGroup, contentType, contentIndex);
+                }
+                if (Settings.HIDE_SHORTS_REMIX_BUTTON.get() && allValue.contains("Remix")) {
+                    return super.isFiltered(path, identifier, allValue, protobufBufferArray, matchedGroup, contentType, contentIndex);
+                }
+                if (Settings.HIDE_SHORTS_COMMENTS_BUTTON.get() && !allValue.contains("Share") && !allValue.contains("Remix")) {
+                    return super.isFiltered(path, identifier, allValue, protobufBufferArray, matchedGroup, contentType, contentIndex);
+                }
+            }
             if (videoActionButtonGroupList.check(protobufBufferArray).isFiltered()) {
                 return super.isFiltered(path, identifier, allValue, protobufBufferArray, matchedGroup, contentType, contentIndex);
             }

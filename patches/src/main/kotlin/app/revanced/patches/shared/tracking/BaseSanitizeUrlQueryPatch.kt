@@ -22,10 +22,15 @@ val baseSanitizeUrlQueryPatch = bytecodePatch(
         copyTextEndpointFingerprint.matchOrThrow().let {
             it.method.apply {
                 val targetIndex = it.stringMatches!!.first().index
-                val targetRegister = getInstruction<TwoRegisterInstruction>(targetIndex + 1 /* iget-object */).registerA
+                val isBefore = getInstruction(targetIndex - 1) is TwoRegisterInstruction
+                val targetRegister = if (isBefore)
+                    getInstruction<TwoRegisterInstruction>(targetIndex - 1).registerA
+                else
+                    getInstruction<TwoRegisterInstruction>(targetIndex + 1).registerA
+                val insertIndex = if (isBefore) targetIndex else targetIndex + 2
 
                 addInstructions(
-                    targetIndex + 2, """
+                    insertIndex, """
                         invoke-static {v$targetRegister}, $EXTENSION_CLASS_DESCRIPTOR->stripQueryParameters(Ljava/lang/String;)Ljava/lang/String;
                         move-result-object v$targetRegister
                         """

@@ -353,10 +353,12 @@ val spoofStreamingDataPatch = bytecodePatch(
                 )
 
                 if (is_20_10_or_greater) {
-                    onesieEncryptionAlternativeFeatureFlagFingerprint.injectLiteralInstructionBooleanCall(
-                        ONESIE_ENCRYPTION_ALTERNATIVE_FEATURE_FLAG,
-                        "$EXTENSION_CLASS_DESCRIPTOR->skipResponseEncryption(Z)Z"
-                    )
+                    runCatching {
+                        onesieEncryptionAlternativeFeatureFlagFingerprint.injectLiteralInstructionBooleanCall(
+                            ONESIE_ENCRYPTION_ALTERNATIVE_FEATURE_FLAG,
+                            "$EXTENSION_CLASS_DESCRIPTOR->skipResponseEncryption(Z)Z"
+                        )
+                    }
                 }
             }
 

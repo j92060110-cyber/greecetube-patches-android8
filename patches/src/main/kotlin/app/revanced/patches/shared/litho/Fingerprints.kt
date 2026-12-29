@@ -54,7 +54,7 @@ internal val emptyComponentsFingerprint = legacyFingerprint(
     accessFlags = AccessFlags.PUBLIC or AccessFlags.FINAL,
     opcodes = listOf(
         null,
-        Opcode.INVOKE_STATIC_RANGE,
+        Opcode.INVOKE_STATIC,
         Opcode.MOVE_RESULT_OBJECT,
         Opcode.IGET_OBJECT,
     ),

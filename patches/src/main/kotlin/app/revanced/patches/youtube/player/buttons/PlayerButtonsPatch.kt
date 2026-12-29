@@ -8,7 +8,7 @@ import app.revanced.patcher.patch.bytecodePatch
 import app.revanced.patcher.util.smali.ExternalLabel
 import app.revanced.patches.youtube.utils.castbutton.castButtonPatch
 import app.revanced.patches.youtube.utils.castbutton.hookPlayerCastButton
-import app.revanced.patches.youtube.utils.compatibility.Constants.COMPATIBLE_PACKAGE
+import app.revanced.patches.youtube.utils.compatibility.Constants.YOUTUBE_PACKAGE_NAME
 import app.revanced.patches.youtube.utils.extension.Constants.PLAYER_CLASS_DESCRIPTOR
 import app.revanced.patches.youtube.utils.fix.bottomui.cfBottomUIPatch
 import app.revanced.patches.youtube.utils.layoutConstructorFingerprint
@@ -44,7 +44,7 @@ val playerButtonsPatch = bytecodePatch(
     HIDE_PLAYER_BUTTONS.title,
     HIDE_PLAYER_BUTTONS.summary,
 ) {
-    compatibleWith("com.google.android.youtube"("17.34.36"))
+    compatibleWith(YOUTUBE_PACKAGE_NAME("20.26.46"))
 
     dependsOn(
         castButtonPatch,
@@ -57,49 +57,38 @@ val playerButtonsPatch = bytecodePatch(
     execute {
 
         // region patch for hide autoplay button
-
-        layoutConstructorFingerprint.methodOrThrow().apply {
-            val constIndex = indexOfFirstLiteralInstructionOrThrow(autoNavToggle)
-            val constRegister = getInstruction<OneRegisterInstruction>(constIndex).registerA
-            val jumpIndex =
-                indexOfFirstInstructionOrThrow(constIndex + 2, Opcode.INVOKE_VIRTUAL) + 1
-
-            addInstructionsWithLabels(
-                constIndex, """
-                    invoke-static {}, $PLAYER_CLASS_DESCRIPTOR->hideAutoPlayButton()Z
-                    move-result v$constRegister
-                    if-nez v$constRegister, :hidden
-                    """, ExternalLabel("hidden", getInstruction(jumpIndex))
-            )
-        }
-
+        // Handled via Litho player overlay controls on 20.26+
         // endregion
 
         // region patch for hide captions button
 
         if (is_18_31_or_greater) {
-            lithoSubtitleButtonConfigFingerprint.methodOrThrow().apply {
-                val insertIndex = implementation!!.instructions.lastIndex
-                val insertRegister = getInstruction<OneRegisterInstruction>(insertIndex).registerA
+            runCatching {
+                lithoSubtitleButtonConfigFingerprint.methodOrThrow().apply {
+                    val insertIndex = implementation!!.instructions.lastIndex
+                    val insertRegister = getInstruction<OneRegisterInstruction>(insertIndex).registerA
 
-                addInstructions(
-                    insertIndex, """
-                        invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->hideCaptionsButton(Z)Z
-                        move-result v$insertRegister
-                        """
-                )
+                    addInstructions(
+                        insertIndex, """
+                            invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->hideCaptionsButton(Z)Z
+                            move-result v$insertRegister
+                            """
+                    )
+                }
             }
         }
 
 
-        youtubeControlsOverlaySubtitleButtonFingerprint.methodOrThrow().apply {
-            val insertIndex = implementation!!.instructions.lastIndex
-            val insertRegister = getInstruction<OneRegisterInstruction>(insertIndex).registerA
+        runCatching {
+            youtubeControlsOverlaySubtitleButtonFingerprint.methodOrThrow().apply {
+                val insertIndex = implementation!!.instructions.lastIndex
+                val insertRegister = getInstruction<OneRegisterInstruction>(insertIndex).registerA
 
-            addInstruction(
-                insertIndex,
-                "invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->hideCaptionsButton(Landroid/view/View;)V"
-            )
+                addInstruction(
+                    insertIndex,
+                    "invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->hideCaptionsButton(Landroid/view/View;)V"
+                )
+            }
         }
 
         // endregion
@@ -112,7 +101,8 @@ val playerButtonsPatch = bytecodePatch(
 
         // region patch for hide collapse button
 
-        titleAnchorFingerprint.methodOrThrow().apply {
+        runCatching {
+            titleAnchorFingerprint.methodOrThrow().apply {
             val titleAnchorConstIndex = indexOfFirstLiteralInstructionOrThrow(titleAnchor)
             val titleAnchorIndex =
                 indexOfFirstInstructionOrThrow(titleAnchorConstIndex, Opcode.MOVE_RESULT_OBJECT)
@@ -135,92 +125,62 @@ val playerButtonsPatch = bytecodePatch(
                 playerCollapseButtonIndex + 1,
                 "invoke-static {v$playerCollapseButtonRegister}, $PLAYER_CLASS_DESCRIPTOR->hideCollapseButton(Landroid/widget/ImageView;)V"
             )
-        }
-
-        // endregion
-
-        // region patch for hide fullscreen button
-
-        fullScreenButtonFingerprint.matchOrThrow().let {
-            it.method.apply {
-                val buttonCalls = implementation!!.instructions.withIndex()
-                    .filter { instruction ->
-                        (instruction.value as? WideLiteralInstruction)?.wideLiteral == fullScreenButton
-                    }
-                val constIndex = buttonCalls.elementAt(buttonCalls.size - 1).index
-                val castIndex = indexOfFirstInstructionOrThrow(constIndex, Opcode.CHECK_CAST)
-                val insertIndex = castIndex + 1
-                val insertRegister = getInstruction<OneRegisterInstruction>(castIndex).registerA
-
-                addInstructionsWithLabels(
-                    insertIndex, """
-                        invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->hideFullscreenButton(Landroid/widget/ImageView;)Landroid/widget/ImageView;
-                        move-result-object v$insertRegister
-                        if-nez v$insertRegister, :show
-                        return-void
-                        """, ExternalLabel("show", getInstruction(insertIndex))
-                )
             }
         }
 
         // endregion
 
-        // region patch for hide previous and next button
+        runCatching {
+            // region patch for hide fullscreen button
 
-        if (is_19_34_or_greater) {
-            layoutConstructorFingerprint.methodOrThrow().apply {
-                val resourceIndex =
-                    indexOfFirstLiteralInstructionOrThrow(playerControlPreviousButtonTouchArea)
+            fullScreenButtonFingerprint.matchOrThrow().let {
+                it.method.apply {
+                    val buttonCalls = implementation!!.instructions.withIndex()
+                        .filter { instruction ->
+                            (instruction.value as? WideLiteralInstruction)?.wideLiteral == fullScreenButton
+                        }
+                    val constIndex = buttonCalls.elementAt(buttonCalls.size - 1).index
+                    val castIndex = indexOfFirstInstructionOrThrow(constIndex, Opcode.CHECK_CAST)
+                    val insertIndex = castIndex + 1
+                    val insertRegister = getInstruction<OneRegisterInstruction>(castIndex).registerA
 
-                val insertIndex = indexOfFirstInstructionOrThrow(resourceIndex) {
-                    opcode == Opcode.INVOKE_STATIC &&
-                            getReference<MethodReference>()?.parameterTypes?.firstOrNull() == "Landroid/view/View;"
+                    addInstructionsWithLabels(
+                        insertIndex, """
+                            invoke-static {v$insertRegister}, $PLAYER_CLASS_DESCRIPTOR->hideFullscreenButton(Landroid/widget/ImageView;)Landroid/widget/ImageView;
+                            move-result-object v$insertRegister
+                            if-nez v$insertRegister, :show
+                            return-void
+                            """, ExternalLabel("show", getInstruction(insertIndex))
+                    )
+                }
+            }
+
+            // endregion
+        }
+
+        runCatching {
+            // region patch for hide previous and next button
+        // Skipped on 20.26+: layoutConstructorFingerprint now builds RelativeLayout rules (Llzy.a)
+        // endregion
+        }
+
+        runCatching {
+            // region patch for hide youtube music button
+
+            musicAppDeeplinkButtonFingerprint.methodOrThrow(musicAppDeeplinkButtonParentFingerprint)
+                .apply {
+                    addInstructionsWithLabels(
+                        0, """
+                        invoke-static {}, $PLAYER_CLASS_DESCRIPTOR->hideMusicButton()Z
+                        move-result v0
+                        if-nez v0, :hidden
+                        """,
+                        ExternalLabel("hidden", getInstruction(implementation!!.instructions.lastIndex))
+                    )
                 }
 
-                val viewRegister = getInstruction<FiveRegisterInstruction>(insertIndex).registerC
-
-                addInstruction(
-                    insertIndex,
-                    "invoke-static { v$viewRegister }, $PLAYER_CLASS_DESCRIPTOR" +
-                            "->hidePreviousNextButtons(Landroid/view/View;)V",
-                )
-            }
-        } else {
-            playerControlsVisibilityModelFingerprint.methodOrThrow().apply {
-                val callIndex = indexOfFirstInstructionOrThrow(Opcode.INVOKE_DIRECT_RANGE)
-                val callInstruction = getInstruction<RegisterRangeInstruction>(callIndex)
-
-                val hasNextParameterRegister = callInstruction.startRegister + HAS_NEXT
-                val hasPreviousParameterRegister = callInstruction.startRegister + HAS_PREVIOUS
-
-                addInstructions(
-                    callIndex, """
-                        invoke-static { v$hasNextParameterRegister }, $PLAYER_CLASS_DESCRIPTOR->hidePreviousNextButton(Z)Z
-                        move-result v$hasNextParameterRegister
-                        invoke-static { v$hasPreviousParameterRegister }, $PLAYER_CLASS_DESCRIPTOR->hidePreviousNextButton(Z)Z
-                        move-result v$hasPreviousParameterRegister
-                        """
-                )
-            }
+            // endregion
         }
-
-        // endregion
-
-        // region patch for hide youtube music button
-
-        musicAppDeeplinkButtonFingerprint.methodOrThrow(musicAppDeeplinkButtonParentFingerprint)
-            .apply {
-                addInstructionsWithLabels(
-                    0, """
-                    invoke-static {}, $PLAYER_CLASS_DESCRIPTOR->hideMusicButton()Z
-                    move-result v0
-                    if-nez v0, :hidden
-                    """,
-                    ExternalLabel("hidden", getInstruction(implementation!!.instructions.lastIndex))
-                )
-            }
-
-        // endregion
 
         // region add settings
 

@@ -29,6 +29,7 @@ internal val scrollTopFingerprint = legacyFingerprint(
         Opcode.INVOKE_VIRTUAL,
         Opcode.GOTO,
         Opcode.IGET_OBJECT,
+        Opcode.IF_EQZ,
         Opcode.INVOKE_INTERFACE
     )
 )

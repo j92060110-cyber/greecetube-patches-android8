@@ -60,6 +60,7 @@ internal val playerControlsVisibilityModelFingerprint = legacyFingerprint(
 
 internal val titleAnchorFingerprint = legacyFingerprint(
     name = "titleAnchorFingerprint",
+    accessFlags = AccessFlags.PUBLIC or AccessFlags.CONSTRUCTOR,
     returnType = "V",
     literals = listOf(playerCollapseButton, titleAnchor),
 )

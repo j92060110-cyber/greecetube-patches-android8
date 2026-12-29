@@ -88,13 +88,10 @@ internal val createButtonDrawableFingerprint = legacyFingerprint(
 
 internal val createSearchSuggestionsFingerprint = legacyFingerprint(
     name = "createSearchSuggestionsFingerprint",
-    returnType = "Landroid/view/View;",
+    returnType = "V",
     accessFlags = AccessFlags.PUBLIC or AccessFlags.FINAL,
-    parameters = listOf("I", "Landroid/view/View;", "Landroid/view/ViewGroup;"),
+    parameters = listOf("L", "I"),
     strings = listOf("ss_rds"),
-    customFingerprint = { method, _ ->
-        indexOfIteratorInstruction(method) >= 0
-    }
 )
 
 internal fun indexOfIteratorInstruction(method: Method) =
