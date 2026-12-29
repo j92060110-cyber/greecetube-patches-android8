@@ -1,6 +1,7 @@
 # YouTube ReVanced for Android 8.0
 ReVanced Extended fork for YouTube 20.26.46  
 A fork of GreekAppsLC's [GreeceTube](https://github.com/GreekAppsLC/revanced-patches-android8-9) Patches
+# Warning: Vibe-Coding was used in this repo!
 
 ## How to patch
 
