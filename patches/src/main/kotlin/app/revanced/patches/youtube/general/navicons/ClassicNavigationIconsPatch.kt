@@ -33,5 +33,14 @@ val classicNavigationIconsPatch = resourcePatch(
             if (copied == 0) throw PatchException("No bundled icon for $tab")
             }
         }
+
+        listOf("library_fill", "library_outline").forEach { name ->
+            listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi").forEach { density ->
+                loader.getResourceAsStream("youtube/navicons/drawable-$density/$name.png")?.use { input ->
+                    val folder = res.resolve("drawable-$density").apply { mkdirs() }
+                    folder.resolve("gt_$name.png").outputStream().use { input.copyTo(it) }
+                }
+            }
+        }
     }
 }

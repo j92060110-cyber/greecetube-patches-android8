@@ -43,6 +43,11 @@ public final class ClassicNavIcons {
             ImageView image = find(tab, ImageView.class);
             if (label == null || image == null) continue;
             String name = label.getText().toString();
+            if (app.revanced.extension.youtube.settings.Settings.LIBRARY_TAB.get()
+                    && (name.equals("You") || name.equals("Library"))) {
+                library(tab, label, image);
+                continue;
+            }
             String icon = name.equals("Home") ? "yt_fill_home_black_24"
                     : name.equals("Shorts") ? "yt_fill_youtube_shorts_black_24"
                     : name.equals("Subscriptions") ? "yt_fill_subscriptions_black_24" : null;
@@ -63,6 +68,60 @@ public final class ClassicNavIcons {
             classic.setTint(label.getCurrentTextColor());
             image.setTag(selected ? classic : null);
             image.setImageDrawable(classic);
+        }
+    }
+
+    private static Drawable libraryIcon;
+    private static String libraryState = "";
+
+    private static void library(View tab, TextView label, ImageView image) {
+        if (!"Library".contentEquals(label.getText())) label.setText("Library");
+        hideRing(image);
+        fixSize(image);
+        boolean selected = tab.isSelected() || label.isSelected() || image.isSelected();
+        int color = label.getCurrentTextColor();
+        String state = selected + " " + color;
+        if (image.getDrawable() == libraryIcon && state.equals(libraryState)) return;
+
+        int id = image.getResources().getIdentifier(selected ? "gt_library_fill" : "gt_library_outline",
+                "drawable", image.getContext().getPackageName());
+        if (id == 0) id = image.getResources().getIdentifier(selected ? "gt_library_fill" : "gt_library_outline",
+                "drawable", "com.google.android.youtube");
+        if (id == 0) return;
+        libraryIcon = image.getContext().getDrawable(id).mutate();
+        libraryIcon.setTint(color);
+        libraryState = state;
+        image.setClipToOutline(false);
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image.setImageDrawable(libraryIcon);
+    }
+
+    // The avatar ring can be a background, a foreground or a view next to the icon.
+    private static void hideRing(ImageView image) {
+        if (image.getBackground() != null) image.setBackground(null);
+        if (android.os.Build.VERSION.SDK_INT >= 23 && image.getForeground() != null) {
+            image.setForeground(null);
+        }
+        if (!(image.getParent() instanceof ViewGroup holder) || find(holder, TextView.class) != null) return;
+        if (holder.getBackground() != null) holder.setBackground(null);
+        for (int i = 0; i < holder.getChildCount(); i++) {
+            View other = holder.getChildAt(i);
+            if (other != image && other.getAlpha() != 0) other.setAlpha(0);
+        }
+    }
+
+    private static void fixSize(ImageView image) {
+        if (image.getPaddingLeft() != 0 || image.getPaddingTop() != 0
+                || image.getPaddingRight() != 0 || image.getPaddingBottom() != 0) {
+            image.setPadding(0, 0, 0, 0);
+        }
+        int size = Math.min(image.getWidth(), image.getHeight());
+        if (size == 0) return;
+        float scale = 24 * image.getResources().getDisplayMetrics().density / size;
+        if (image.getScaleX() != scale) image.setScaleX(scale);
+        if (image.getScaleY() != scale) image.setScaleY(scale);
+        if (image.getParent() instanceof ViewGroup parent && parent.getClipChildren()) {
+            parent.setClipChildren(false);
         }
     }
 
