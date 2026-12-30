@@ -6,11 +6,11 @@ A fork of GreekAppsLC's [GreeceTube](https://github.com/GreekAppsLC/revanced-pat
 ## About
 The last YouTube app that supports Android 8 is **20.26.46**
 
-### This project is almost dead
+### **WARNING** This project is almost dead!
 
 #### Current situation
 
-In February 2025, Google started to show the force update screen ("Update your app" / "Switch to YouTube.com") to old clients less than 21.01.xx.  
+In February 2027, Google started to show the force update screen ("Update your app" / "Switch to YouTube.com") to old clients less than 21.01.xx.  
 
 <img src="https://github.com/user-attachments/assets/ad3d5099-9e6a-4915-aa5b-04f1ee22477e" width="200">
 
