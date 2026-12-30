@@ -31,7 +31,7 @@ This is our hope.
 "Fetching 20.26.46 layouts -> spoof app version to 21.01.33 -> freezing layout updates" is working as of May 2027
 
 With our patches YouTube 20.26.46 can still be available. (but half-broken)  
-[See details](https://github.com/kitadai31/revanced-patches-android6-7/releases/tag/v5.4.1) 
+[See details](https://github.com/j92060110-cyber/greecetube-patches-android8/releases/tag/v1.0.0) 
 
 We don't know how long this will work.  
 If this no longer works, development will be discontinued and the repository will be archived.
