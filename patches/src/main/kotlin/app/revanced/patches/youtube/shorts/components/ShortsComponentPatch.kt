@@ -467,13 +467,6 @@ private val shortsRepeatPatch = bytecodePatch(
                 }
             }
         }
-
-        if (is_19_34_or_greater) {
-            shortsHUDFeatureFingerprint.injectLiteralInstructionBooleanCall(
-                SHORTS_HUD_FEATURE_FLAG,
-                "0x0"
-            )
-        }
     }
 }
 

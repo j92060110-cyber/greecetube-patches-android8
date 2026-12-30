@@ -46,15 +46,22 @@ public final class ClassicNavIcons {
             String icon = name.equals("Home") ? "yt_fill_home_black_24"
                     : name.equals("Shorts") ? "yt_fill_youtube_shorts_black_24"
                     : name.equals("Subscriptions") ? "yt_fill_subscriptions_black_24" : null;
-            if (icon == null || !(tab.isSelected() || label.isSelected() || image.isSelected())) continue;
-            if (image.getDrawable() != null && image.getDrawable() == image.getTag()) continue;
+            if (icon == null) continue;
+            boolean selected = tab.isSelected() || label.isSelected() || image.isSelected();
+            boolean ours = image.getDrawable() != null && image.getDrawable() == image.getTag();
+            if (selected && ours) continue;
+            if (!selected) {
+                // Only undo our own icon; leave YouTube's untouched.
+                if (!ours) continue;
+                icon = icon.replace("yt_fill_", "yt_outline_");
+            }
 
             int id = image.getResources().getIdentifier(icon, "drawable", image.getContext().getPackageName());
             if (id == 0) id = image.getResources().getIdentifier(icon, "drawable", "com.google.android.youtube");
             if (id == 0) continue;
             Drawable classic = image.getContext().getDrawable(id).mutate();
             classic.setTint(label.getCurrentTextColor());
-            image.setTag(classic);
+            image.setTag(selected ? classic : null);
             image.setImageDrawable(classic);
         }
     }
